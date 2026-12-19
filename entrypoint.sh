@@ -26,9 +26,9 @@ mkdir -p "/home/$USER_NAME/.ssh" && chown -R "$UID_:$GID_" "/home/$USER_NAME/.ss
 sed -i 's/#\?PasswordAuthentication.*/PasswordAuthentication yes/' /etc/ssh/sshd_config
 echo "Port 2222" >> /etc/ssh/sshd_config
 mkdir -p /run/sshd
-if [ -f /config/keepalive2.sh ] || [ -f /config/keepalive-db.sh ] || ls /config/keepalive*.sh >/dev/null 2>&1; then
+if ls /config/keepalive*.sh >/dev/null 2>&1; then
   for K in /config/keepalive*.sh; do
-    [ -f "$K" ] && setsid bash "$K" </dev/null >/dev/null 2>&1 &
+    [ -f "$K" ] && su - dev -c "setsid bash '$K' </dev/null >/dev/null 2>&1 &"
   done
 fi
 exec /usr/sbin/sshd -D -e
