@@ -24,12 +24,6 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: ${{ matrix.dockerfile }}
-          push: true
-          tags: ghcr.io/${{ steps.lower.outputs.owner }}/vps-base:${{ matrix.tag }}
       - name: Lowercase owner
         id: lower
         run: echo "owner=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
@@ -39,3 +33,4 @@ jobs:
           file: ${{ matrix.dockerfile }}
           push: true
           platforms: linux/amd64,linux/arm64
+          tags: ghcr.io/${{ steps.lower.outputs.owner }}/vps-base:${{ matrix.tag }}
