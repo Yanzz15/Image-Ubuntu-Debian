@@ -2,8 +2,13 @@ FROM ubuntu:22.04
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
     openssh-server sudo passwd curl ca-certificates procps tini \
+    postgresql postgresql-client \
  && rm -rf /var/lib/apt/lists/* \
  && mkdir -p /run/sshd
+# Node 20 LTS
+RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
+ && apt-get install -y --no-install-recommends nodejs \
+ && rm -rf /var/lib/apt/lists/*
 COPY entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 EXPOSE 2222
