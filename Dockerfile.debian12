@@ -1,0 +1,10 @@
+FROM debian:12
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    openssh-server sudo passwd curl ca-certificates procps tini \
+ && rm -rf /var/lib/apt/lists/* \
+ && mkdir -p /run/sshd
+COPY entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+EXPOSE 2222
+ENTRYPOINT ["/usr/bin/tini", "--", "/entrypoint.sh"]

@@ -1,0 +1,33 @@
+name: Build & Push Images (ghcr.io)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - { tag: debian12, dockerfile: Dockerfile.debian12 }
+          - { tag: ubuntu22, dockerfile: Dockerfile.ubuntu22 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          push: true
+          tags: ghcr.io/${{ github.repository_owner }}/vps-base:${{ matrix.tag }}
+          platforms: linux/amd64,linux/arm64
